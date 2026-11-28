@@ -1,0 +1,87 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html,
+  body {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-slate font-sans text-paper antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid theme("colors.cue");
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: theme("colors.cue");
+    color: theme("colors.slate");
+  }
+
+  /* Timecodes and scores line up in columns. */
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5 text-sm font-semibold
+      transition-colors disabled:cursor-not-allowed disabled:opacity-45;
+  }
+
+  .btn-primary {
+    @apply btn bg-cue text-slate hover:bg-[#ffe472];
+  }
+
+  .btn-secondary {
+    @apply btn border border-line bg-raised text-paper hover:border-mute;
+  }
+
+  .btn-quiet {
+    @apply btn px-3 py-2 text-mute hover:bg-raised hover:text-paper;
+  }
+
+  .field {
+    @apply w-full rounded-md border border-line bg-slate px-3.5 py-3 text-[15px] text-paper
+      placeholder:text-mute/70 focus:border-cue focus:outline-none;
+  }
+
+  .notice {
+    @apply rounded-md border border-line bg-panel px-4 py-3 text-sm leading-relaxed text-mute;
+  }
+
+  /* Range input used by the trim handles. */
+  .trim-range {
+    @apply h-1.5 w-full cursor-pointer appearance-none rounded-full bg-line;
+  }
+
+  .trim-range::-webkit-slider-thumb {
+    @apply h-4 w-2.5 appearance-none rounded-sm bg-cue;
+  }
+
+  .trim-range::-moz-range-thumb {
+    @apply h-4 w-2.5 rounded-sm border-0 bg-cue;
+  }
+
+  .trim-range:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

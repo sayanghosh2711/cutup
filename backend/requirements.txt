@@ -1,0 +1,10 @@
+# Python 3.11 or 3.12 recommended (prebuilt wheels for every package below).
+fastapi>=0.115.6            # needs Starlette >= 0.40 for HTTP Range support (video seeking)
+uvicorn[standard]>=0.32.0
+python-multipart>=0.0.12    # multipart/form-data uploads
+python-dotenv>=1.0.1
+httpx>=0.27.0               # LLM + OpenAI Whisper REST calls (no vendor SDKs needed)
+yt-dlp[default]>=2025.10.22
+faster-whisper>=1.1.0
+opencv-python-headless>=4.10.0,<5   # 4.x bundles the face model used for smart crop
+numpy>=1.26.0
