@@ -1,4 +1,4 @@
-# Cutdown
+# Cutup
 
 Turn a long video into ranked, captioned 9:16 clips. Paste a YouTube link or
 upload a file; Cutdown transcribes it with word-level timestamps, asks an LLM
