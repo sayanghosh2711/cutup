@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import logging
 import threading
+import wave
 from pathlib import Path
 from typing import Callable
 
@@ -49,6 +50,27 @@ def extract_audio(src: Path, dest: Path) -> Path:
 
 
 # ------------------------------------------------------- local whisper --
+def load_wav(path: Path):
+    """Read the 16 kHz mono 16-bit WAV written by extract_audio into float32 samples.
+
+    Passing samples straight to faster-whisper means its own audio decoder
+    (PyAV) is never used, so a PyAV version mismatch cannot break transcription.
+    """
+    import numpy as np
+
+    try:
+        with wave.open(str(path), "rb") as wav:
+            if wav.getnchannels() != 1 or wav.getsampwidth() != 2 or wav.getframerate() != 16000:
+                raise TranscriptionError("The extracted audio is not 16 kHz mono 16-bit, so it can't be transcribed.")
+            frames = wav.readframes(wav.getnframes())
+    except (wave.Error, EOFError, OSError) as exc:
+        raise TranscriptionError(f"Could not read the extracted audio: {exc}") from exc
+    samples = np.frombuffer(frames, dtype=np.int16)
+    if samples.size < 16000 // 2:
+        raise NoSpeechError("This video's audio track is empty, so there is nothing to transcribe.")
+    return samples.astype(np.float32) / 32768.0
+
+
 def _load_model():
     global _model
     with _model_lock:
@@ -76,8 +98,9 @@ def _transcribe_local(audio: Path, duration: float, on_progress: Progress) -> di
     on_progress(0.02, f"Loading Whisper ({config.WHISPER_MODEL})")
     model = _load_model()
     try:
+        samples = load_wav(audio)
         segments_iter, info = model.transcribe(
-            str(audio),
+            samples,
             language=config.WHISPER_LANGUAGE,
             word_timestamps=True,
             vad_filter=True,
@@ -223,4 +246,5 @@ def transcribe(src: Path, work_dir: Path, duration: float, on_progress: Progress
             f"so music-only or silent footage can't be clipped (heard {found} word{'s' if found != 1 else ''})."
         )
     on_progress(1.0, f"Transcribed {len(transcript['words']):,} words")
+    return transcript
     return transcript
